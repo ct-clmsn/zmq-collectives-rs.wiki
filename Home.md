@@ -55,5 +55,4 @@ The most straight forward mechanism for parallelizing an application - without m
         //
         fn gather< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )
             where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
-    }
-`
+    }`
