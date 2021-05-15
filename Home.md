@@ -1,0 +1,58 @@
+# Welcome to the zmq-collectives-rs wiki!
+
+## The PRAM and SPMD Models, Over simplified
+
+The most straight forward mechanism for parallelizing an application - without multithreading - is to execute multiple instances of the program on a machine or set of machines. Each instance of the program is assigned to a portion of the total amount of data to be processed. Program instances are assigned a logical identifier, a rank, to determine which instance of the program is working on specific subset of the data. As an example, for 10 data elements and 5 instances - or ranks - of the program, each rank would consume 2 data elements. Rank 0 consumes data elements 0 and 1, Rank 1 consumes data elements 2 and 3, etc. Adding multithreading and accelerators to this paradigm, one can see the simplicity of the model and a natural hierarchy associated with the model.  At some point, a user will want instances of the program to share state and communicate with each other. There are a couple mechanisms for sharing state available, in 0MQ the options are: shared memory (inproc), pipes (ipc), and network sockets (tcp). This [Rust](https://www.rust-lang.org/) library/crate implements a distributed memory, [message passing](https://en.wikipedia.org/wiki/Message_Passing_Interface), solution for the [PRAM](https://en.wikipedia.org/wiki/Parallel_RAM) and [SPMD](https://en.wikipedia.org/wiki/SPMD) model.
+
+## Library/Crate Interface
+
+* Params - structure that stores environment variable information used to initialize the implementation.
+* Backend - trait representing the basic number of operations necessary to perform the collective communication algorithms.
+* Collectives - trait defining the collective communication algorithms.
+* TcpBackend - structure implementing a Backend and Collectives trait.
+
+## Collectives Interface
+
+`
+    pub trait Collectives {
+
+        // Data type (scalar, vector, etc) at Rank 0 is sent to all ranks
+        //
+        fn broadcast<Data>(&self, data : &mut Data)
+           where Data : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;  
+
+        // Each machine has a partition of data, this method performs a local
+        // reduction, or fold, and sends the result to a rank for further
+        // reduction.
+        //
+        // init : DataItem - initial value to 'fold' into the reduction
+        // f : F - reduction function
+        // d : Data - data type consisting of DataItems to perform the reduction over
+        // 
+        // Returns a std::Result<DataItem, std::io::Error>, Rank 0 gets the final result
+        //
+        fn reduce<DataItem, Data, F >(&self, init : DataItem, f : F, data : Data ) -> Result<DataItem, std::io::Error>
+            where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy,
+                  Data : std::iter::IntoIterator<Item = DataItem> + serde::ser::Serialize + serde::de::DeserializeOwned + Clone,
+                  F : Fn(DataItem, Data::Item) -> DataItem + Clone;
+
+        // Each Rank will block at this point in the program
+        //
+        fn barrier(&self);
+
+        // An iterator of std::slice::Iter<DataItem> named in_beg with a length/size in_size,
+        // is segmented into even blocks that are then sent to other ranks. The data is stored
+        // into out : std::slice::IterMut<DataItem> on each rank. Note, users are required to
+        // allocate space in the container type associated with out prior to calling scatter.
+        // The size of the output container type should be straight forward to compute.
+        //
+        fn scatter< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )
+            where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
+
+        // An iterator of std::slice::Iter<DataItem> named in_beg with a length/size in_size,
+        // is sent to Rank 0. 
+        //
+        fn gather< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )
+            where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
+    }
+`
