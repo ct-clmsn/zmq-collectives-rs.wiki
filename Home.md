@@ -13,7 +13,8 @@ The most straight forward mechanism for parallelizing an application - without m
 
 ## Collectives Interface
 
-`pub trait Collectives {
+`
+pub trait Collectives {
 
         // Data type (scalar, vector, etc) at Rank 0 is sent to all ranks
         //
