@@ -36,7 +36,7 @@ pub trait Collectives {
                   Data : std::iter::IntoIterator<Item = DataItem> + serde::ser::Serialize + serde::de::DeserializeOwned + Clone,
                   F : Fn(DataItem, Data::Item) -> DataItem + Clone;
 
-        // Each Rank will block at this point in the program
+        // Each rank will block at this point in the program
         //
         fn barrier(&self);
 
@@ -46,6 +46,10 @@ pub trait Collectives {
         // allocate space in the container type associated with 'out' prior to calling scatter.
         // The size of the output container type should be straight forward to compute.
         //
+        // Example: A program is running on 2 Ranks. Rank 0 has 4 elements and performs a scatter.
+        // When the scatter completes, Rank 0 will have 2 DataItems stored in 'out' and Rank 1 will
+        // have 2 DataItems stored in it's copy of 'out'.
+        //
         fn scatter< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )
             where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
 
@@ -53,6 +57,9 @@ pub trait Collectives {
         // stored on each Rank is consolidated into the in_beg found on Rank 0. Note, users
         // are required to allocate space in the container type associated with 'out' prior
         // to calling gather.
+        //
+        // Example: A program is running on 2 Ranks. Rank 0 and Rank 1 has 2 elements and performs
+        // a gather. When the gather completes, Rank 0 will have 4 DataItems stored in 'out'.
         //
         fn gather< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )
             where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
