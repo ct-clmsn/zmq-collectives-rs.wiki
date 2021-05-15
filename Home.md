@@ -13,46 +13,47 @@ The most straight forward mechanism for parallelizing an application - without m
 
 ## Collectives Interface
 
-`pub trait Collectives {`
+`pub trait Collectives {
 
-        `// Data type (scalar, vector, etc) at Rank 0 is sent to all ranks`
-        `//`
-        `fn broadcast<Data>(&self, data : &mut Data)`
-           `where Data : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;  `
+        // Data type (scalar, vector, etc) at Rank 0 is sent to all ranks
+        //
+        fn broadcast<Data>(&self, data : &mut Data)
+           where Data : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
 
-        `// Each machine has a partition of data, this method performs a local`
-        `// reduction, or fold, and sends the result to a rank for further`
-        `// reduction.`
-        `//`
-        `// init : DataItem - initial value to 'fold' into the reduction`
-        `// f : F - reduction function`
-        `// d : Data - data type consisting of DataItems to perform the reduction over`
-        `// `
-        `// Returns a std::Result<DataItem, std::io::Error>, Rank 0 gets the final result`
-        `//`
-        `fn reduce<DataItem, Data, F >(&self, init : DataItem, f : F, data : Data ) -> Result<DataItem, std::io::Error>`
-            `where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy,`
-                  `Data : std::iter::IntoIterator<Item = DataItem> + serde::ser::Serialize + serde::de::DeserializeOwned + Clone,`
-                  `F : Fn(DataItem, Data::Item) -> DataItem + Clone;`
+        // Each machine has a partition of data, this method performs a local
+        // reduction, or fold, and sends the result to a rank for further
+        // reduction.
+        //
+        // init : DataItem - initial value to 'fold' into the reduction
+        // f : F - reduction function
+        // d : Data - data type consisting of DataItems to perform the reduction over
+        //
+        // Returns a std::Result<DataItem, std::io::Error>, Rank 0 gets the final result
+        //
+        fn reduce<DataItem, Data, F >(&self, init : DataItem, f : F, data : Data ) -> Result<DataItem, std::io::Error>
+            where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy,
+                  Data : std::iter::IntoIterator<Item = DataItem> + serde::ser::Serialize + serde::de::DeserializeOwned + Clone,
+                  F : Fn(DataItem, Data::Item) -> DataItem + Clone;
 
-        `// Each Rank will block at this point in the program`
-        `//`
-        `fn barrier(&self);`
+        // Each Rank will block at this point in the program
+        //
+        fn barrier(&self);
 
-        `// An iterator of std::slice::Iter<DataItem> named 'in_beg' with a length/size 'in_size',`
-        `// is segmented into even blocks that are then sent to other ranks. The data is stored`
-        `// into out : std::slice::IterMut<DataItem> on each rank. Note, users are required to`
-        `// allocate space in the container type associated with 'out' prior to calling scatter.`
-        `// The size of the output container type should be straight forward to compute.`
-        `//`
-        `fn scatter< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )`
-            `where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;`
+        // An iterator of std::slice::Iter<DataItem> named 'in_beg' with a length/size 'in_size',
+        // is segmented into even blocks that are then sent to other ranks. The data is stored
+        // into out : std::slice::IterMut<DataItem> on each rank. Note, users are required to
+        // allocate space in the container type associated with 'out' prior to calling scatter.
+        // The size of the output container type should be straight forward to compute.
+        //
+        fn scatter< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )
+            where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
 
-        `// An iterator of std::slice::Iter<DataItem> named in_beg with a length/size in_size,`
-        `// stored on each Rank is consolidated into the in_beg found on Rank 0. Note, users`
-        `// are required to allocate space in the container type associated with 'out' prior`
-        `// to calling gather.`
-        `//`
-        `fn gather< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )`
-            `where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;`
-    `}`
+        // An iterator of std::slice::Iter<DataItem> named in_beg with a length/size in_size,
+        // stored on each Rank is consolidated into the in_beg found on Rank 0. Note, users
+        // are required to allocate space in the container type associated with 'out' prior
+        // to calling gather.
+        //
+        fn gather< 'a, DataItem >(&self, in_beg : std::slice::Iter<'a, DataItem>, in_size : usize, out : &mut std::slice::IterMut<DataItem> )
+            where DataItem : serde::ser::Serialize + serde::de::DeserializeOwned + Clone + Copy;
+    }
+`
