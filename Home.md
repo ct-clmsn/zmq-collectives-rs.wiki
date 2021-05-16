@@ -1,6 +1,6 @@
 # Welcome to the zmq-collectives-rs wiki!
 
-## The PRAM and SPMD Models, Over simplified
+## An Oversimplified Description of PRAM and SPMD Models
 
 The most straight forward mechanism for parallelizing an application - without multithreading - is to execute multiple instances of the program on a machine or set of machines. Each instance of the program is assigned to a portion of the total amount of data to be processed. Program instances are assigned a logical identifier, a rank, to determine which instance of the program is working on specific subset of the data.
 
