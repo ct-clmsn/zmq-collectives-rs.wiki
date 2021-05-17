@@ -6,7 +6,7 @@ The most straight forward mechanism for parallelizing an application - without m
 
 As an example, for 10 data elements and 5 instances - or ranks - of the program, each rank would consume 2 data elements. Rank 0 consumes data elements 0 and 1, Rank 1 consumes data elements 2 and 3, etc. Adding multithreading and accelerators to this paradigm, one can see the simplicity of the model and a natural hierarchy associated with the model.
 
-At some point, a user will want instances of the program to share state and communicate with each other. There are a couple mechanisms for sharing state available, in 0MQ the options are: shared memory (inproc), pipes (ipc), and network sockets (tcp). This [Rust](https://www.rust-lang.org/) library/crate implements a distributed memory, [message passing](https://en.wikipedia.org/wiki/Message_Passing_Interface), solution for the [PRAM](https://en.wikipedia.org/wiki/Parallel_RAM) and [SPMD](https://en.wikipedia.org/wiki/SPMD) model.
+At some point, a user will want instances of the program to share state and communicate with each other. There are a couple mechanisms for sharing state available, in 0MQ the options are: shared memory (inproc), pipes (ipc), and network sockets (tcp). This [Rust](https://www.rust-lang.org/) library/crate implements a distributed memory, [message passing](https://en.wikipedia.org/wiki/Message_Passing_Interface), implementation of the [PRAM](https://en.wikipedia.org/wiki/Parallel_RAM) and [SPMD](https://en.wikipedia.org/wiki/SPMD) model.
 
 ## Library/Crate Interface
 
@@ -16,6 +16,11 @@ At some point, a user will want instances of the program to share state and comm
 * TcpBackend - structure implementing a Backend and Collectives trait.
 
 ## Collectives Interface
+
+Below is the ```Collectives``` trait definition. Comments are provided for
+each method defined in the trait. Additional documentation is available to
+further explain each method. The documentation will include use cases,
+limitations, etc.
 
 ```
 pub trait Collectives {
